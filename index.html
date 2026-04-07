@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Te' PARANG 10 — 태닝오일 리스팅 개선 제안서</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F4F8FB;
+    --surface: #FFFFFF;
+    --surface2: #E8F3FA;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.13);
+    --text-primary: #141E2A;
+    --text-secondary: #4A6070;
+    --text-muted: #8AA0B5;
+    --red-bg: #FEF0EE; --red-text: #B83020; --red-border: #F5C6C0;
+    --green-bg: #EAF7F1; --green-text: #1A7A4A; --green-border: #A8DFC2;
+    --accent-bg: #E6F1FB; --accent-text: #0C447C; --accent-border: #85B7EB;
+    --amber-bg: #FEF6E4; --amber-text: #92620A; --amber-border: #F5D98A;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Noto Sans JP', 'Noto Sans KR', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--text-primary); line-height: 1.7; }
+  .page-wrap { max-width: 1000px; margin: 0 auto; padding: 48px 24px 80px; }
+
+  .page-header { margin-bottom: 36px; padding-bottom: 24px; border-bottom: 0.5px solid var(--border-strong); }
+  .page-eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+  .page-title { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .page-sub { font-size: 13px; color: var(--text-secondary); }
+
+  /* 강점 배너 — 파랑은 잘 쓰인 리스팅이므로 긍정 우선 */
+  .strength-banner { background: var(--green-bg); border: 0.5px solid var(--green-border); border-radius: 14px; overflow: hidden; margin-bottom: 20px; }
+  .strength-head { padding: 12px 20px; border-bottom: 0.5px solid var(--green-border); display: flex; align-items: center; gap: 10px; }
+  .strength-title { font-size: 13px; font-weight: 700; color: var(--green-text); }
+  .strength-body { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .strength-cell { padding: 12px 18px; border-right: 0.5px solid var(--green-border); font-size: 12.5px; }
+  .strength-cell:last-child { border-right: none; }
+  .strength-label { font-family: var(--mono); font-size: 10px; color: var(--green-text); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 5px; }
+
+  .diag-banner { background: var(--surface); border: 0.5px solid var(--border-strong); border-radius: 14px; overflow: hidden; margin-bottom: 28px; }
+  .diag-banner-head { padding: 12px 20px; background: var(--accent-bg); border-bottom: 0.5px solid var(--accent-border); display: flex; align-items: center; gap: 10px; }
+  .diag-banner-title { font-size: 13px; font-weight: 700; color: var(--accent-text); }
+  .diag-body { display: grid; grid-template-columns: 1fr 1fr; }
+  .diag-col { padding: 16px 20px; }
+  .diag-col.dl { border-right: 0.5px solid var(--border); }
+  .diag-col-label { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .diag-col.dl .diag-col-label { color: var(--red-text); }
+  .diag-col.dr .diag-col-label { color: var(--green-text); }
+  .diag-item { font-size: 12.5px; color: var(--text-primary); padding: 5px 0; border-bottom: 0.5px solid var(--border); display: flex; gap: 8px; align-items: flex-start; }
+  .diag-item:last-child { border-bottom: none; }
+  .di-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; }
+  .di-dot.red { background: var(--red-text); }
+  .di-dot.green { background: var(--green-text); }
+  .di-ko { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+
+  .section-card { background: var(--surface); border: 0.5px solid var(--border-strong); border-radius: 16px; overflow: hidden; margin-bottom: 20px; }
+  .section-head { padding: 13px 20px; background: var(--surface2); border-bottom: 0.5px solid var(--border); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .section-title { font-size: 14px; font-weight: 700; }
+  .tag { font-family: var(--mono); font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 20px; }
+  .tag-red { background: var(--red-bg); color: var(--red-text); border: 0.5px solid var(--red-border); }
+  .tag-green { background: var(--green-bg); color: var(--green-text); border: 0.5px solid var(--green-border); }
+  .tag-accent { background: var(--accent-bg); color: var(--accent-text); border: 0.5px solid var(--accent-border); }
+  .tag-amber { background: var(--amber-bg); color: var(--amber-text); border: 0.5px solid var(--amber-border); }
+  .tag-gray { background: var(--surface2); color: var(--text-secondary); border: 0.5px solid var(--border-strong); }
+
+  .cols2 { display: grid; grid-template-columns: 1fr 1fr; }
+  .col { padding: 16px 20px; }
+  .col.cl { border-right: 0.5px solid var(--border); }
+  .col-label { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 500; margin-bottom: 10px; }
+  .col.cl .col-label { color: var(--red-text); }
+  .col.cr .col-label { color: var(--green-text); }
+  .jp { font-size: 13px; line-height: 1.85; color: var(--text-primary); }
+  .ko-note { font-size: 12px; line-height: 1.65; margin-top: 8px; padding: 8px 12px; border-left: 2px solid var(--border-strong); }
+  .ko-note.bad { border-left-color: var(--red-text); background: var(--red-bg); color: var(--red-text); }
+  .ko-note.good { border-left-color: var(--green-text); background: var(--green-bg); color: var(--green-text); }
+  .ko-note.amber { border-left-color: var(--amber-text); background: var(--amber-bg); color: var(--amber-text); }
+  .pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .pill { font-size: 11px; padding: 2px 8px; border-radius: 20px; }
+  .pill-red { background: var(--red-bg); color: var(--red-text); border: 0.5px solid var(--red-border); }
+  .pill-green { background: var(--green-bg); color: var(--green-text); border: 0.5px solid var(--green-border); }
+  .pill-amber { background: var(--amber-bg); color: var(--amber-text); border: 0.5px solid var(--amber-border); }
+  .pill-gray { background: var(--surface2); color: var(--text-secondary); border: 0.5px solid var(--border-strong); }
+
+  .bullet-subhead { padding: 9px 20px; background: var(--accent-bg); border-top: 0.5px solid var(--accent-border); border-bottom: 0.5px solid var(--border); font-size: 12px; color: var(--accent-text); }
+  .bullet-subhead .bad { color: var(--red-text); font-weight: 500; }
+  .bullet-subhead .good { color: var(--green-text); font-weight: 500; }
+  .bullet-row { display: grid; grid-template-columns: 1fr 1fr; border-top: 0.5px solid var(--border); }
+  .bcol { padding: 14px 20px; }
+  .bcol.bl { border-right: 0.5px solid var(--border); }
+  .bnum { font-family: var(--mono); font-size: 10px; color: var(--text-muted); letter-spacing: 0.08em; margin-bottom: 5px; }
+  .change-reason { font-size: 11.5px; color: var(--text-secondary); margin-top: 8px; padding: 7px 10px; background: var(--surface2); border-radius: 6px; }
+  .change-reason .label { font-weight: 500; color: var(--green-text); margin-right: 4px; }
+  .keep-note { font-size: 11.5px; color: var(--green-text); margin-top: 8px; padding: 7px 10px; background: var(--green-bg); border-radius: 6px; }
+  .keep-note .label { font-weight: 500; margin-right: 4px; }
+
+  .metric-bar { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 0.5px solid var(--border); background: var(--surface2); }
+  .mc { padding: 10px 16px; border-right: 0.5px solid var(--border); font-size: 12px; }
+  .mc:last-child { border-right: none; }
+  .mc-label { font-family: var(--mono); font-size: 10px; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 3px; }
+  .mc-before { color: var(--red-text); font-weight: 500; font-size: 12px; }
+  .mc-sep { font-size: 10px; color: var(--text-muted); }
+  .mc-after { color: var(--green-text); font-weight: 500; font-size: 12px; }
+
+  .final-section { background: var(--surface); border: 2px solid var(--green-border); border-radius: 16px; overflow: hidden; margin-bottom: 20px; }
+  .final-head { padding: 13px 20px; background: var(--green-bg); border-bottom: 0.5px solid var(--green-border); display: flex; align-items: center; gap: 8px; }
+  .final-title { font-size: 14px; font-weight: 700; color: var(--green-text); }
+  .final-num { font-family: var(--mono); font-size: 11px; color: var(--green-text); background: rgba(26,122,74,0.12); padding: 2px 8px; border-radius: 12px; }
+  .final-item { padding: 16px 22px; border-top: 0.5px solid var(--border); }
+  .final-item:first-child { border-top: none; }
+  .fi-num { font-family: var(--mono); font-size: 11px; color: var(--text-muted); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .fi-kw { font-size: 11px; background: var(--accent-bg); color: var(--accent-text); border: 0.5px solid var(--accent-border); padding: 1px 8px; border-radius: 10px; font-family: var(--mono); }
+  .fi-keep { font-size: 11px; background: var(--green-bg); color: var(--green-text); border: 0.5px solid var(--green-border); padding: 1px 8px; border-radius: 10px; font-family: var(--mono); }
+  .final-jp { font-size: 13.5px; line-height: 1.9; color: var(--text-primary); }
+  .final-ko { font-size: 12px; color: var(--text-secondary); margin-top: 8px; padding: 10px 14px; background: var(--surface2); border-left: 2px solid var(--green-text); line-height: 1.7; }
+  .final-ko .ko-label { font-family: var(--mono); font-size: 10px; color: var(--green-text); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+
+  .summary-card { background: var(--surface); border: 0.5px solid var(--border-strong); border-radius: 16px; overflow: hidden; }
+  .summary-cols { display: grid; grid-template-columns: 1fr 1fr; }
+  .summary-col { padding: 16px 20px; }
+  .summary-col.sl { border-right: 0.5px solid var(--border); }
+  .summary-item { font-size: 12.5px; padding: 7px 12px; border-radius: 7px; margin-bottom: 6px; line-height: 1.55; }
+  .si-red { background: var(--red-bg); }
+  .si-green { background: var(--green-bg); }
+  .si-amber { background: var(--amber-bg); }
+  .footer-note { padding: 10px 20px; border-top: 0.5px solid var(--border); background: var(--surface2); font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+
+  @media (max-width: 700px) {
+    .cols2, .bullet-row, .diag-body, .metric-bar, .summary-cols, .strength-body { grid-template-columns: 1fr; }
+    .col.cl, .bcol.bl, .diag-col.dl, .strength-cell, .summary-col.sl { border-right: none; border-bottom: 0.5px solid var(--border); }
+    .mc { border-right: none; border-bottom: 0.5px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <div class="page-header">
+    <div class="page-eyebrow">Amazon.co.jp — 리스팅 개선 제안서 | 브랜드사 전달용</div>
+    <div class="page-title">Te' PARANG 10 — 태닝오일 리스팅 개선안</div>
+    <div class="page-sub">타이틀 · 불릿포인트 5개 · 제품 설명문 | 현재 강점 유지 + 핵심 포인트 강화</div>
+  </div>
+
+  <!-- 강점 배너 — 파랑은 전반적으로 잘 쓰여 있음 -->
+  <div class="strength-banner">
+    <div class="strength-head">
+      <span class="strength-title">현재 리스팅의 강점 — 이미 잘 되어 있는 부분</span>
+    </div>
+    <div class="strength-body">
+      <div class="strength-cell">
+        <div class="strength-label">도입부</div>
+        「タンニングとアロマテラピー、同時に叶うなら？」— 흥미를 유발하는 훌륭한 도입 문구. 그대로 유지를 권장합니다.
+      </div>
+      <div class="strength-cell">
+        <div class="strength-label">제품 설명문</div>
+        전체적으로 감성적이고 씬 묘사가 풍부해 구매 동기 유발이 잘 되어 있습니다. 소폭 보완으로 완성도를 높일 수 있습니다.
+      </div>
+      <div class="strength-cell">
+        <div class="strength-label">불릿 구성</div>
+        「韓国初SPF認証」「レモングラス」「シーバックソーン」등 차별화 포인트가 명확하게 구성되어 있습니다.
+      </div>
+    </div>
+  </div>
+
+  <div class="diag-banner">
+    <div class="diag-banner-head">
+      <span class="diag-banner-title">이번 개선 제안의 방향 — 소폭 강화로 완성도 향상</span>
+    </div>
+    <div class="diag-body">
+      <div class="diag-col dl">
+        <div class="diag-col-label">현재 아쉬운 점</div>
+        <div class="diag-item"><span class="di-dot red"></span><div><div>타이틀에 브랜드명 Te' PARANG이 없음</div><div class="di-ko">→ 「韓国初SPF認証」라는 최강 차별점도 타이틀에서 보이지 않음</div></div></div>
+        <div class="diag-item"><span class="di-dot red"></span><div><div>「ブルー10」로 시작해 제품 성격이 즉시 인식되지 않음</div><div class="di-ko">→ 무엇을 하는 제품인지 첫 단어에서 전달이 늦음</div></div></div>
+        <div class="diag-item"><span class="di-dot red"></span><div><div>제품 설명문에 마크다운 볼드(**)가 사용되어 있음</div><div class="di-ko">→ 아마존에서는 표시되지 않아 일반 텍스트로 보임</div></div></div>
+        <div class="diag-item"><span class="di-dot red"></span><div><div>불릿 ①이 MFDS 인증 설명이 다소 길고 딱딱한 편</div><div class="di-ko">→ 씬 공감 문장을 앞에 두면 더욱 읽히는 구성이 됨</div></div></div>
+      </div>
+      <div class="diag-col dr">
+        <div class="diag-col-label">이번 개선 방향</div>
+        <div class="diag-item"><span class="di-dot green"></span><div><div>타이틀 맨 앞에 「韓国初SPF認証タンニングオイル」배치</div><div class="di-ko">→ 가장 강한 차별점으로 첫인상 극대화</div></div></div>
+        <div class="diag-item"><span class="di-dot green"></span><div><div>브랜드명 Te' PARANG 10 타이틀에 명시</div><div class="di-ko">→ 브랜드 인지도 구축 및 재구매 유도</div></div></div>
+        <div class="diag-item"><span class="di-dot green"></span><div><div>설명문 내 마크다운 볼드(**) 제거, 문장으로 강조</div><div class="di-ko">→ 아마존 표시 환경에 최적화</div></div></div>
+        <div class="diag-item"><span class="di-dot green"></span><div><div>불릿 ①을 씬 공감 문장으로 시작하도록 개선</div><div class="di-ko">→ 기존 인증 정보는 유지하되 읽히는 순서 최적화</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ① 타이틀 -->
+  <div class="section-card">
+    <div class="section-head">
+      <span class="section-title">① 타이틀</span>
+      <span class="tag tag-red">브랜드명 없음</span>
+      <span class="tag tag-red">「韓国初」최강 차별점 미노출</span>
+      <span class="tag tag-green">개선 난이도: 낮음 — 효과는 큼</span>
+    </div>
+    <div class="cols2">
+      <div class="col cl">
+        <div class="col-label">현재</div>
+        <div class="jp">ブルー10ベタつかず軽やかに塗れるSPF10のタンニングオイル 爽やかなレモングラスアロマの香り シーバックソーンオイル配合でしっとり保湿 肌にやさしい低刺激処方 感性をくすぐるブルーボトルパッケージ（200ml／6.76fl.oz）</div>
+        <div class="ko-note bad">한국어: "블루10 끈적이지 않고 가볍게 바를 수 있는 SPF10의 태닝오일 상쾌한 레몬그라스 아로마 향기 씨버크손 오일 배합으로 촉촉한 보습 피부에 순한 저자극 처방 감성을 자극하는 블루 보틀 패키지(200ml)" — 「韓国初SPF認証」이라는 세계 최강 차별점과 브랜드명이 타이틀에 전혀 없는 상태</div>
+        <div class="pills">
+          <span class="pill pill-red">브랜드명 Te' PARANG 없음</span>
+          <span class="pill pill-red">「韓国初」차별점 미노출</span>
+          <span class="pill pill-red">「ブルー10」의미 불명확</span>
+          <span class="pill pill-red">키워드가 문장 속에 묻힘</span>
+        </div>
+      </div>
+      <div class="col cr">
+        <div class="col-label">개선 후</div>
+        <div class="jp">韓国初SPF認証タンニングオイル Te' PARANG 10｜ベタつかず軽やか レモングラスの香り シーバックソーンオイル配合 低刺激 ミントブルーボトル SPF10 200ml</div>
+        <div class="ko-note good">한국어: "한국 최초 SPF인증 태닝오일 테 파랑 10 | 끈적이지 않고 산뜻함 레몬그라스 향기 씨버크손 오일 배합 저자극 민트블루 보틀 SPF10 200ml" — 첫 단어부터 「韓国初SPF認証」으로 임팩트 극대화, 브랜드명 명시, 핵심 키워드를 | 구분으로 가독성 향상</div>
+        <div class="pills">
+          <span class="pill pill-green">「韓国初SPF認証」맨 앞 배치</span>
+          <span class="pill pill-green">브랜드명 Te' PARANG 10 명시</span>
+          <span class="pill pill-green">｜로 키워드 분리해 가독성↑</span>
+          <span class="pill pill-green">「ブルー10」→ ミントブルーボトルで 명확화</span>
+        </div>
+      </div>
+    </div>
+    <div class="metric-bar">
+      <div class="mc"><div class="mc-label">최강 차별점 위치</div><div class="mc-before">설명문에만 있음</div><div class="mc-sep">→</div><div class="mc-after">타이틀 맨 앞</div></div>
+      <div class="mc"><div class="mc-label">브랜드명</div><div class="mc-before">없음</div><div class="mc-sep">→</div><div class="mc-after">Te' PARANG 10 명시</div></div>
+      <div class="mc"><div class="mc-label">키워드 가독성</div><div class="mc-before">문장 속에 묻힘</div><div class="mc-sep">→</div><div class="mc-after">｜로 분리 명확화</div></div>
+      <div class="mc"><div class="mc-label">첫인상 임팩트</div><div class="mc-before">「ブルー10」로 시작</div><div class="mc-sep">→</div><div class="mc-after">韓国初로 즉시 차별화</div></div>
+    </div>
+  </div>
+
+  <!-- ② 불릿포인트 -->
+  <div class="section-card">
+    <div class="section-head">
+      <span class="section-title">② 불릿포인트 — 개선 전후 비교</span>
+      <span class="tag tag-green">전반적으로 우수</span>
+      <span class="tag tag-red">①번 도입부 딱딱함</span>
+      <span class="tag tag-amber">②③⑤ 씬 강화로 완성도↑</span>
+    </div>
+    <div class="bullet-subhead">
+      방향: <span class="good">기존 강점(인증·성분·디자인) 유지</span> + <span class="good">씬 공감 강화 + 「韓国初」를 불릿에서도 반복 노출</span>
+    </div>
+
+    <div class="bullet-row">
+      <div class="bcol bl">
+        <div class="bnum">① 현재 — 도입부가 다소 딱딱함</div>
+        <div class="jp">韓国初！SPF認証済みのタンニングオイル – Te PARANG 10 韓国食品医薬品安全処（MFDS）公式認証のSPF10機能性タンニングオイル。肌を黒く焼くUVAではなく、ダメージの原因となるUVBをしっかりブロック。安心して太陽を楽しみたい方にぴったりのスマートな選択！</div>
+        <div class="ko-note bad">한국어: "한국 최초! SPF인증 완료 태닝오일 – 테 파랑 10 한국식품의약품안전처(MFDS) 공식인증 SPF10 기능성 태닝오일. 피부를 검게 태우는 UVA가 아닌 손상의 원인이 되는 UVB를 확실히 차단. 안심하고 태양을 즐기고 싶은 분에게 딱 맞는 스마트한 선택!" — MFDS 인증 설명이 길고 딱딱해 씬 공감이 없음. 좋은 내용이지만 순서 조정으로 더욱 읽히는 문장이 가능</div>
+        <div class="pills"><span class="pill pill-red">씬 공감 없이 인증 설명부터</span><span class="pill pill-red">MFDS 설명이 길어 읽기 어려움</span></div>
+      </div>
+      <div class="bcol">
+        <div class="bnum">① 개선 후</div>
+        <div class="jp">思いっきり焼きたい、でも肌は守りたい。そんなわがままを叶えたのが、韓国で初めてSPF機能認証を取得したタンニングオイル（MFDS認証済）。ダメージの原因となるUVBをブロックしながら、健康的なブロンズ肌へ自然に導きます。スマートに太陽を楽しみたいあなたへ。</div>
+        <div class="ko-note good">한국어: "마음껏 태우고 싶다, 그래도 피부는 지키고 싶다. 그런 욕심을 이뤄준 것이 한국에서 최초로 SPF 기능 인증을 취득한 태닝오일(MFDS인증). 손상의 원인이 되는 UVB를 차단하면서 건강한 브론즈 피부로 자연스럽게 이끌어줍니다. 스마트하게 태양을 즐기고 싶은 당신에게."</div>
+        <div class="pills"><span class="pill pill-green">씬 공감 문장으로 시작</span><span class="pill pill-green">MFDS는 간결하게 처리</span><span class="pill pill-green">「韓国初」강점은 그대로 유지</span></div>
+        <div class="change-reason"><span class="label">개선 포인트:</span> "마음껏 태우고 싶지만 피부도 지키고 싶다"는 공감 문장을 앞에 두고 인증 정보를 자연스럽게 연결. 핵심 차별점(韓国初)은 그대로 유지하면서 읽히는 순서를 최적화했습니다.</div>
+      </div>
+    </div>
+
+    <div class="bullet-row">
+      <div class="bcol bl">
+        <div class="bnum">② 현재 — 내용은 좋음, 씬 도입 추가 여지</div>
+        <div class="jp">レモングラスの香りで爽やかなアロマテラピー効果 従来の甘く重たいココナッツ特有の香りが苦手な方におすすめ。清涼感のあるレモングラスベースの香りで、タンニング中も心地よくリフレッシュ。</div>
+        <div class="ko-note amber">한국어: "레몬그라스 향으로 상쾌한 아로마테라피 효과. 기존의 달콤하고 무거운 코코넛 특유의 향이 싫은 분에게 추천. 청량감 있는 레몬그라스 베이스의 향으로 태닝 중에도 기분 좋게 리프레시." — 코코넛 대비 포지셔닝은 훌륭. 비치 씬을 도입부에 추가하면 더욱 감성적 공감 유도 가능</div>
+        <div class="pills"><span class="pill pill-amber">내용 우수</span><span class="pill pill-red">씬 도입부 없음</span></div>
+      </div>
+      <div class="bcol">
+        <div class="bnum">② 개선 후</div>
+        <div class="jp">ビーチにいる間も、アロマテラピーにいるような気分に。ココナッツの重たい甘さが苦手な方に。爽やかなレモングラスの香りが、日差しの下での時間をリフレッシュ。タンニング中も心地よく、太陽を楽しむ時間がもっと豊かになります。</div>
+        <div class="ko-note good">한국어: "비치에 있는 동안도 아로마테라피를 받는 것 같은 기분으로. 코코넛의 무거운 달콤함이 싫은 분에게. 상쾌한 레몬그라스 향이 햇빛 아래에서의 시간을 리프레시. 태닝 중에도 기분 좋게 태양을 즐기는 시간이 더욱 풍요로워집니다."</div>
+        <div class="pills"><span class="pill pill-green">「ビーチ×アロマ」씬 공감 추가</span><span class="pill pill-green">기존 코코넛 대비 포지셔닝 유지</span></div>
+        <div class="change-reason"><span class="label">개선 포인트:</span> "비치에 있는 동안도 아로마테라피 같은 기분"이라는 씬을 도입부에 추가. 기존의 코코넛 대비 포지셔닝과 레몬그라스 특징은 그대로 유지했습니다.</div>
+      </div>
+    </div>
+
+    <div class="bullet-row">
+      <div class="bcol bl">
+        <div class="bnum">③ 현재 — 내용 우수, 타겟 직접 공략 추가 여지</div>
+        <div class="jp">ベタつかずさらっと馴染む軽やかなテクスチャー 油っぽくて重たいタンニングオイルとは違い、Te PARANG 10は軽くなめらかな質感でスッと肌になじみます。水着やチェア、持ち物への付着も気にならず快適に使用可能。</div>
+        <div class="ko-note amber">한국어: "끈적이지 않고 산뜻하게 녹아드는 가벼운 텍스처. 기름지고 무거운 태닝오일과 달리 테 파랑 10은 가볍고 매끄러운 질감으로 쑥 피부에 녹아듭니다. 수영복이나 의자, 소지품에 붙는 것도 신경 쓰이지 않아 쾌적하게 사용 가능." — 내용이 매우 좋음. "오일 거부감 있는 사람을 직접 공략"하는 문구 추가로 타겟 확장 가능</div>
+        <div class="pills"><span class="pill pill-amber">내용 우수</span><span class="pill pill-red">거부감 고객 직접 공략 없음</span></div>
+      </div>
+      <div class="bcol">
+        <div class="bnum">③ 개선 후</div>
+        <div class="jp">塗った瞬間から、ストレスなしのさらっと肌なじみ。水着にも付きにくく、軽やかなテクスチャーが何度重ねてもベタつかず快適。「オイルはベタベタするから苦手」という方にこそ試してほしい、新感覚のタンニングオイルです。</div>
+        <div class="ko-note good">한국어: "바르는 순간부터 스트레스 없는 산뜻한 피부 밀착. 수영복에도 잘 안 묻고 가벼운 텍스처가 여러 번 겹쳐 발라도 끈적이지 않고 쾌적. '오일은 끈적거려서 싫다'는 분들이야말로 꼭 써봤으면 하는 신감각 태닝오일입니다."</div>
+        <div class="pills"><span class="pill pill-green">「オイルが苦手な方にこそ」타겟 확장</span><span class="pill pill-green">기존 산뜻함·물착 특징 유지</span></div>
+        <div class="change-reason"><span class="label">개선 포인트:</span> "오일이 싫은 사람에게야말로"라는 표현으로 기존 태닝오일 거부감 고객까지 타겟을 확장했습니다. 기존 내용의 핵심은 그대로 유지.</div>
+      </div>
+    </div>
+
+    <div class="bullet-row">
+      <div class="bcol bl">
+        <div class="bnum">④ 현재 — 거의 완벽, 소폭 씬 강화</div>
+        <div class="jp">重ねるほど潤う！シーバックソーンオイル配合 肌を焼いてる間紫外線で乾燥しがちな肌に、保湿力の高いビタミンツリー（シーバックソーン）オイルを配合。太陽の下でもしっとり感をキープし、ひび割れのないヘルシーなブロンズ肌へ。</div>
+        <div class="ko-note amber">한국어: "겹쳐 바를수록 촉촉해진다! 씨버크손 오일 배합. 태닝하는 동안 자외선으로 건조해지기 쉬운 피부에 보습력 높은 비타민트리(씨버크손) 오일을 배합. 태양 아래에서도 촉촉함을 유지하고 갈라지지 않는 건강한 브론즈 피부로." — 내용이 훌륭함. 첫 문장을 씬으로 바꾸면 더욱 공감도 향상</div>
+        <div class="pills"><span class="pill pill-amber">내용 우수 — 소폭만 수정</span></div>
+      </div>
+      <div class="bcol">
+        <div class="bnum">④ 개선 후</div>
+        <div class="jp">太陽の下でも、乾かさない。紫外線にさらされた肌の乾燥を防ぐ、シーバックソーン（ビタミンツリー）オイル配合。重ねるほどうるおいが増し、ひび割れのないヘルシーなブロンズ肌へ。太陽を楽しんだ後も、うるおいが続きます。</div>
+        <div class="ko-note good">한국어: "태양 아래에서도 건조해지지 않는다. 자외선에 노출된 피부의 건조를 방지하는 씨버크손(비타민트리) 오일 배합. 겹쳐 바를수록 수분감이 더해지고 갈라지지 않는 건강한 브론즈 피부로. 태양을 즐긴 후에도 촉촉함이 지속됩니다."</div>
+        <div class="pills"><span class="pill pill-green">「太陽の下でも、乾かさない」씬 도입</span><span class="pill pill-green">기존 シーバックソーン 강점 유지</span></div>
+        <div class="keep-note"><span class="label">유지 포인트:</span> 기존의 「重ねるほど潤う」「ヘルシーなブロンズ肌」등 핵심 표현은 그대로 유지했습니다.</div>
+      </div>
+    </div>
+
+    <div class="bullet-row">
+      <div class="bcol bl">
+        <div class="bnum">⑤ 현재 — 「SNS映え」표현 진부함</div>
+        <div class="jp">SNS映え間違いなし！感性をくすぐるブルーボトル よくあるブラウンボトルとは一線を画す、海のようなミントブルーカラー。ビーチでひときわ目を引くデザインで、どこでも写真映えする"インスタ映え"タンニングオイルです。</div>
+        <div class="ko-note bad">한국어: "SNS 각도 확실! 감성을 자극하는 블루 보틀. 흔한 갈색 보틀과는 차원이 다른 바다 같은 민트블루 컬러. 비치에서 단연 시선을 끄는 디자인으로 어디서든 사진발 받는 '인스타 각도' 태닝오일입니다." — 「SNS映え」「インスタ映え」는 현재 진부하게 느껴지는 표현. "가지고 싶어지는 디자인"으로 대체하면 더욱 세련된 인상을 줌</div>
+        <div class="pills"><span class="pill pill-red">「SNS映え」「インスタ映え」진부한 표현</span><span class="pill pill-red">씬 스토리 없음</span></div>
+      </div>
+      <div class="bcol">
+        <div class="bnum">⑤ 개선 후</div>
+        <div class="jp">バッグから取り出すたびに、見せたくなるデザイン。よくあるブラウンボトルとは一線を画す、海を思わせるミントブルー。リゾートでも、ビーチでも、写真に映える"持っているだけで気分が上がる"ビューティーアイテム。旅行バッグに一本、入れておきたくなります。</div>
+        <div class="ko-note good">한국어: "가방에서 꺼낼 때마다 보여주고 싶어지는 디자인. 흔한 갈색 보틀과는 차원이 다른 바다를 연상시키는 민트블루. 리조트에서도 비치에서도 사진발 받는 '들고 있는 것만으로 기분이 올라가는' 뷰티 아이템. 여행 가방에 한 병 넣고 싶어집니다."</div>
+        <div class="pills"><span class="pill pill-green">「SNS映え」→「見せたくなる」세련된 표현으로</span><span class="pill pill-green">리조트·비치 씬 스토리 추가</span></div>
+        <div class="change-reason"><span class="label">개선 포인트:</span> 진부한 「SNS映え」「インスタ映え」표현을 「見せたくなる」「気分が上がる」로 교체. 감성은 유지하면서 더욱 세련된 인상으로 개선했습니다.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ③ 제품 설명 -->
+  <div class="section-card">
+    <div class="section-head">
+      <span class="section-title">③ 제품 설명문</span>
+      <span class="tag tag-green">전반적으로 우수</span>
+      <span class="tag tag-red">마크다운 볼드(**) 아마존 미표시</span>
+      <span class="tag tag-amber">문단 길이 조정으로 가독성↑</span>
+    </div>
+    <div class="cols2">
+      <div class="col cl">
+        <div class="col-label">현재 — 아쉬운 점</div>
+        <div style="border-left: 2px solid var(--red-text); padding-left: 12px; margin-bottom: 12px;">
+          <div class="jp" style="font-size:12.5px;">「さらに**保湿力の高いビタミンツリーオイル（シーバックソーン）**配合で…」</div>
+          <div class="ko-note bad" style="margin-top:6px;">한국어: 마크다운 볼드(**) 표시는 아마존 상품 설명에서 지원되지 않아 별표(**)가 그대로 노출됩니다. 강조 없이 일반 텍스트로 표시되거나 이상하게 보일 수 있어 수정이 필요합니다.</div>
+        </div>
+        <div style="border-left: 2px solid var(--amber-text); padding-left: 12px;">
+          <div class="jp" style="font-size:12.5px;">일부 문단이 길어 모바일에서 읽기 어려운 구성</div>
+          <div class="ko-note amber" style="margin-top:6px;">각 단락을 2~3문장으로 압축하면 모바일 가독성이 크게 향상됩니다. 내용은 그대로 유지하면서 줄바꿈 구조만 조정하는 수준입니다.</div>
+        </div>
+      </div>
+      <div class="col cr">
+        <div class="col-label">개선 후 — 개선 포인트</div>
+        <div style="border-left: 2px solid var(--green-text); padding-left: 12px; margin-bottom: 12px;">
+          <div class="jp" style="font-size:12.5px;">볼드 제거 후 문장 자체로 강조: 「シーバックソーンオイルが、乾燥知らずの肌へ導きます。」</div>
+          <div class="ko-note good" style="margin-top:6px;">마크다운 대신 문장 구조 자체로 강조하는 방식으로 변경. 아마존 HTML A+ 콘텐츠를 사용하는 경우 별도로 볼드 처리 가능합니다.</div>
+        </div>
+        <div style="border-left: 2px solid var(--green-text); padding-left: 12px; margin-bottom: 12px;">
+          <div class="jp" style="font-size:12.5px;">훌륭한 도입부 「タンニングとアロマテラピー、同時に叶うなら？」는 반드시 유지</div>
+          <div class="ko-note good" style="margin-top:6px;">현재 설명문의 강점인 감성적 도입부와 브랜드 스토리는 그대로 유지하고 마크다운 제거와 문단 정리만 진행합니다.</div>
+        </div>
+        <div style="border-left: 2px solid var(--green-text); padding-left: 12px;">
+          <div class="jp" style="font-size:12.5px;">각 단락 2~3문장으로 압축, 단락 간 줄바꿈 유지</div>
+          <div class="ko-note good" style="margin-top:6px;">내용을 삭제하는 것이 아니라 호흡을 짧게 나누는 구조 조정입니다. 모바일 환경에서 읽기 편한 구성으로 전환율 향상 기대.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 최종 완성본 -->
+  <div class="final-section">
+    <div class="final-head">
+      <span class="final-title">최종 완성본 — 브랜드사 전달용</span>
+      <span class="final-num">타이틀 + 불릿 5개 + 일본어 본문</span>
+    </div>
+    <div class="final-item">
+      <div class="fi-num">타이틀 <span class="fi-kw">韓国初SPF認証 + 브랜드명 추가</span></div>
+      <div class="final-jp">韓国初SPF認証タンニングオイル Te' PARANG 10｜ベタつかず軽やか レモングラスの香り シーバックソーンオイル配合 低刺激 ミントブルーボトル SPF10 200ml</div>
+      <div class="final-ko"><div class="ko-label">한글 의미</div>한국 최초 SPF인증 태닝오일 테 파랑 10 | 끈적이지 않고 산뜻함 레몬그라스 향기 씨버크손 오일 배합 저자극 민트블루 보틀 SPF10 200ml</div>
+    </div>
+    <div class="final-item">
+      <div class="fi-num">불릿 ① <span class="fi-kw">씬 공감 → 韓国初 인증</span></div>
+      <div class="final-jp">思いっきり焼きたい、でも肌は守りたい。そんなわがままを叶えたのが、韓国で初めてSPF機能認証を取得したタンニングオイル（MFDS認証済）。ダメージの原因となるUVBをブロックしながら、健康的なブロンズ肌へ自然に導きます。スマートに太陽を楽しみたいあなたへ。</div>
+      <div class="final-ko"><div class="ko-label">한글 의미</div>마음껏 태우고 싶다, 그래도 피부는 지키고 싶다. 그런 욕심을 이뤄준 것이 한국에서 최초로 SPF 기능 인증을 취득한 태닝오일(MFDS인증). 손상의 원인이 되는 UVB를 차단하면서 건강한 브론즈 피부로 자연스럽게 이끌어줍니다. 스마트하게 태양을 즐기고 싶은 당신에게.</div>
+    </div>
+    <div class="final-item">
+      <div class="fi-num">불릿 ② <span class="fi-kw">비치 씬 + 레몬그라스 향</span></div>
+      <div class="final-jp">ビーチにいる間も、アロマテラピーにいるような気分に。ココナッツの重たい甘さが苦手な方に。爽やかなレモングラスの香りが、日差しの下での時間をリフレッシュ。タンニング中も心地よく、太陽を楽しむ時間がもっと豊かになります。</div>
+      <div class="final-ko"><div class="ko-label">한글 의미</div>비치에 있는 동안도 아로마테라피를 받는 것 같은 기분으로. 코코넛의 무거운 달콤함이 싫은 분에게. 상쾌한 레몬그라스 향이 햇빛 아래에서의 시간을 리프레시. 태닝 중에도 기분 좋게 태양을 즐기는 시간이 더욱 풍요로워집니다.</div>
+    </div>
+    <div class="final-item">
+      <div class="fi-num">불릿 ③ <span class="fi-kw">오일 거부감 고객 직접 공략</span></div>
+      <div class="final-jp">塗った瞬間から、ストレスなしのさらっと肌なじみ。水着にも付きにくく、軽やかなテクスチャーが何度重ねてもベタつかず快適。「オイルはベタベタするから苦手」という方にこそ試してほしい、新感覚のタンニングオイルです。</div>
+      <div class="final-ko"><div class="ko-label">한글 의미</div>바르는 순간부터 스트레스 없는 산뜻한 피부 밀착. 수영복에도 잘 안 묻고 가벼운 텍스처가 여러 번 겹쳐 발라도 끈적이지 않고 쾌적. '오일은 끈적거려서 싫다'는 분들이야말로 꼭 써봤으면 하는 신감각 태닝오일입니다.</div>
+    </div>
+    <div class="final-item">
+      <div class="fi-num">불릿 ④ <span class="fi-kw">씬 강화 + シーバックソーン 유지</span> <span class="fi-keep">기존 강점 유지</span></div>
+      <div class="final-jp">太陽の下でも、乾かさない。紫外線にさらされた肌の乾燥を防ぐ、シーバックソーン（ビタミンツリー）オイル配合。重ねるほどうるおいが増し、ひび割れのないヘルシーなブロンズ肌へ。太陽を楽しんだ後も、うるおいが続きます。</div>
+      <div class="final-ko"><div class="ko-label">한글 의미</div>태양 아래에서도 건조해지지 않는다. 자외선에 노출된 피부의 건조를 방지하는 씨버크손(비타민트리) 오일 배합. 겹쳐 바를수록 수분감이 더해지고 갈라지지 않는 건강한 브론즈 피부로. 태양을 즐긴 후에도 촉촉함이 지속됩니다.</div>
+    </div>
+    <div class="final-item">
+      <div class="fi-num">불릿 ⑤ <span class="fi-kw">SNS映え 표현 세련되게 교체</span></div>
+      <div class="final-jp">バッグから取り出すたびに、見せたくなるデザイン。よくあるブラウンボトルとは一線を画す、海を思わせるミントブルー。リゾートでも、ビーチでも、写真に映える"持っているだけで気分が上がる"ビューティーアイテム。旅行バッグに一本、入れておきたくなります。</div>
+      <div class="final-ko"><div class="ko-label">한글 의미</div>가방에서 꺼낼 때마다 보여주고 싶어지는 디자인. 흔한 갈색 보틀과는 차원이 다른 바다를 연상시키는 민트블루. 리조트에서도 비치에서도 사진발 받는 '들고 있는 것만으로 기분이 올라가는' 뷰티 아이템. 여행 가방에 한 병 넣고 싶어집니다.</div>
+    </div>
+  </div>
+
+  <!-- 총괄 -->
+  <div class="summary-card">
+    <div class="section-head"><span class="section-title">총괄 요약 — 브랜드사 전달 포인트</span></div>
+    <div class="summary-cols">
+      <div class="summary-col sl">
+        <div class="col-label" style="color:var(--red-text); margin-bottom:10px;">현재 아쉬운 점</div>
+        <div class="summary-item si-red">타이틀에 브랜드명과 「韓国初SPF認証」라는 최강 차별점이 없음</div>
+        <div class="summary-item si-red">불릿 ①이 인증 설명 중심으로 씬 공감이 부족</div>
+        <div class="summary-item si-red">설명문 내 마크다운 볼드(**)가 아마존에서 미표시</div>
+        <div class="summary-item si-amber">「SNS映え」「インスタ映え」가 다소 진부한 표현</div>
+      </div>
+      <div class="summary-col">
+        <div class="col-label" style="color:var(--green-text); margin-bottom:10px;">이번 개선의 핵심</div>
+        <div class="summary-item si-green">타이틀 맨 앞에 「韓国初SPF認証」+ 브랜드명 배치로 첫인상 극대화</div>
+        <div class="summary-item si-green">불릿 ①을 씬 공감 문장으로 시작해 더욱 읽히는 구성으로 개선</div>
+        <div class="summary-item si-green">설명문 마크다운 제거 + 문단 압축으로 모바일 가독성 향상</div>
+        <div class="summary-item si-green">「SNS映え」→「見せたくなる」로 세련된 표현 교체</div>
+      </div>
+    </div>
+    <div class="footer-note">모든 일본어 개선문에 한글 의미 병기 완료 | 브랜드사 검토 및 최종 확인 후 아마존 셀러 센트럴 반영 권장</div>
+  </div>
+
+</div>
+</body>
+</html>
